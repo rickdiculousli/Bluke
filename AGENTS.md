@@ -12,6 +12,7 @@ Bluke is an Android app (Kotlin, Jetpack Compose, single `:app` module) that reg
 ./gradlew testDebugUnitTest --tests 'dev.arnv.bluke.bluetooth.HidLifecycleTest'   # one class (also works with fastTest)
 ./gradlew recordRoborazziDebug          # re-record screenshot baselines after an intended UI change
 ./gradlew verifyRoborazziDebug          # fail on screenshot drift
+sh deploy/deploy.sh --notes "Summary"   # build debug APK, publish to Helm on k16, notify phone
 adb logcat -s BlukeHID BlukeLifecycle   # live HID and lifecycle logs from a device
 ```
 
@@ -22,6 +23,15 @@ adb logcat -s BlukeHID BlukeLifecycle   # live HID and lifecycle logs from a dev
   - A failed node lookup in a large tree, such as `performScrollTo`, prints the whole semantics tree and can run for minutes. That is a failed lookup, not a hang.
 - There is no lint or formatter task beyond the Android Gradle Plugin defaults. Code style is Kotlin `official`.
 - Release builds sign from `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (or `local.properties`).
+
+## Deploy
+
+Landing a change that touches the Android app (`app/` or top-level Gradle files) is finished only once the new debug APK is published to Helm on `k16` (`~/repos/helm/docs/APK-PUBLISHING.md`). After the commit is on `main`:
+
+1. Bring the main checkout to `main` (`git -C ~/repos/Bluke pull --ff-only`, on `main` with a clean tree; otherwise report it and stop).
+2. Run `sh ~/repos/Bluke/deploy/deploy.sh --notes "<short plain-words summary>"`. It builds `app-debug.apk`, publishes it under `bluke` as `<versionName>-debug.<short-sha>` with a Web Push notification (`--notify`), and checks that `https://k16.tail227c11.ts.net:8443/api/apks` serves it.
+
+A failed deploy is a failed change: fix it or report the block with the script's output; never leave APK publishing as an operator step. Changes that touch only docs, specs, `.bmesh/`, `tools/`, or `companion/` skip the APK publish. A change to `companion/` (`bluke-mirror`) also needs `cargo build --release -p bluke-mirror` on `ricks-macbook`, which `k16` can't reach: name that in the closing line as waiting on the operator. When an APK was deployed, name the published version, commit, and `https://k16.tail227c11.ts.net:8443/#/box/apks` in the closing line.
 
 ## End-to-end HID rig
 

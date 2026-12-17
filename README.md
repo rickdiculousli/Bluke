@@ -19,6 +19,8 @@ Android app that registers the phone as a Bluetooth HID device (keyboard, touchp
 
 Release builds sign from the `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` environment variables.
 
+To ship a built debug APK to Rick's phone on `k16`, run `sh deploy/deploy.sh --notes "..."` (see `~/repos/helm/docs/APK-PUBLISHING.md`).
+
 ## Debugging on a device
 
 - Developer options: tap the logo in Settings > Help & about > About five times. Developer Logs there shows the in-app log, with Clear and Export.
