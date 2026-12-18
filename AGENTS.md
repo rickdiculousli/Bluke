@@ -24,6 +24,17 @@ adb logcat -s BlukeHID BlukeLifecycle   # live HID and lifecycle logs from a dev
 - There is no lint or formatter task beyond the Android Gradle Plugin defaults. Code style is Kotlin `official`.
 - Release builds sign from `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (or `local.properties`).
 
+## Testing
+
+- `verify` (`sh tools/verify-changed.sh`) scopes checks to files changed against `origin/main` (fallback `main`):
+  - Pure non-UI Kotlin or unit test edits under `app/` run `./gradlew --no-daemon -q fastTest`.
+  - UI, Compose, resources, assets, manifest, screenshots, activities, Gradle/build files, Robolectric tests, or deleted files under `app/` run `./gradlew --no-daemon -q assembleDebug testDebugUnitTest verifyRoborazziDebug`.
+  - Changes under `companion/` run `(cd companion && mise exec rust@1.99.0 -- cargo test --workspace --features bluke-mirror/rig)`.
+  - Changes outside Android and `companion/` skip both and exit 0.
+  - Clean `main`, a missing base ref, or edits to `tools/verify-changed.sh` run the full Android and `companion/` suites.
+- `verify-full` runs the full Android and `companion/` suites unconditionally (used for L-sized changes or explicit full runs).
+- Run `sh tools/test_verify_changed.sh` after changing `tools/verify-changed.sh`.
+
 ## Deploy
 
 Landing a change that touches the Android app (`app/` or top-level Gradle files) is finished only once the new debug APK is published to Helm on `k16` (`~/repos/helm/docs/APK-PUBLISHING.md`). After the commit is on `main`:
